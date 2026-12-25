@@ -1,0 +1,1 @@
+The recordings in this folder were synthesised with Kokoro-82M v1.0 (voice af_heart), released by hexgrad under the Apache License 2.0, run with sherpa-onnx (Apache License 2.0).
