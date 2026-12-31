@@ -157,7 +157,7 @@ body[data-scene=body] #talk,body[data-scene=drive] #talk,body[data-scene=market]
 body[data-scene=sport] #talk,body[data-scene=cook] #talk{bottom:auto;top:70px;left:auto;right:12px;width:min(440px,38vw);justify-content:flex-start}body[data-scene=sport] .talk,body[data-scene=cook] .talk{width:100%}body[data-scene=sport] .spoken .en,body[data-scene=cook] .spoken .en{font-size:20px}
 @media(max-width:760px){body[data-scene=sport] #talk,body[data-scene=cook] #talk{left:8px;right:8px;top:72px;width:auto}body[data-scene=sport] .cubes,body[data-scene=cook] .cubes{top:70px;padding:3px 9px;font-size:12px;gap:6px}body[data-scene=sport] .cubes b,body[data-scene=cook] .cubes b{font-size:20px}}
 
-.stops{display:flex;flex-wrap:wrap;gap:7px}.half.ride{background:#e4f3ea}.fresh{border-color:#ff6b5e!important}.deepq{background:#dfe0f2}.unk{border-top:2px dashed #a9a5cc;padding-top:6px;margin:0}
+.stops{display:flex;flex-wrap:wrap;gap:7px}.half.gooseride{background:#e4f3ea}.fresh{border-color:#ff6b5e!important}.deepq{background:#dfe0f2}.unk{border-top:2px dashed #a9a5cc;padding-top:6px;margin:0}
 .chainbar{align-items:center;gap:12px}.chainbar .tray{flex:1;min-width:0}.runbar{justify-content:center;min-height:0}.strip{position:absolute;left:290px;right:12px;top:74px;display:flex;flex-wrap:wrap;gap:3px;pointer-events:none}.strip canvas{background:#fffdf2;border:2px solid var(--ink);border-radius:9px}.strip.in{position:static}
 .wellcard{position:absolute;right:14px;top:76px;width:min(450px,calc(100% - 28px));max-height:calc(100% - 90px);overflow:auto;background:#fffdf4;border:3px solid var(--ink);border-radius:var(--w2);padding:16px;display:flex;flex-direction:column;gap:10px}.wellcard.nobody{background:#fff3c4}.wellcard h3{font-size:24px}.wellcard .spoken .en{font-size:22px}.ideas{display:flex;flex-direction:column;gap:9px;border-top:2px dashed #b8ab88;padding-top:10px}.ideas>.b{width:100%;justify-content:flex-start;text-align:left}.tired{font-size:15px;opacity:.85}
 body[data-scene=chain] #talk{bottom:auto;top:70px;left:auto;right:12px;width:min(430px,40vw)}body[data-scene=chain] .talk{width:100%}body[data-scene=chain] .spoken .en{font-size:20px}
@@ -1784,7 +1784,7 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     }
   };
 
-  // node_modules/planck/dist/planck.mjs
+  // ../../home/claude/infinite-workshop/node_modules/planck/dist/planck.mjs
   /**
    * Planck.js v1.4.2
    * @license The MIT license
@@ -19396,7 +19396,7 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
       return b2;
     };
     const prog = progress(), wait = app.save.x > 0 && stops.length ? waitingFor(stops) : [], near2 = stops.filter((s2) => !s2.shut), far = stops.filter((s2) => s2.shut);
-    const ride = stops.length ? el("section", { class: "half ride" }, el("h3", {}, duo(["The Goose Express", "ガチョウ便"])), el("p", {}, duo(["Tap a place, and hold on to your hat.", "行きたい場所をタップ。ぼうしを、おさえてて。"])), wait.length ? el("div", { class: "stops waitrow" }, el("p", {}, duo(["Somebody is waiting for you:", "きみを待っている人がいるよ："])), ...wait.map(stop)) : null, el("div", { class: "stops" }, ...near2.filter((s2) => !wait.includes(s2)).map(stop)), far.length ? el("div", { class: "stops far" }, el("p", {}, duo(W.closed)), stop({ ...far[0], id: "gorge", x: 39.4, name: ["Go to the gorge", "谷へ行く"], shut: false, fresh: true }), ...far.map(stop)) : null) : null;
+    const ride = stops.length ? el("section", { class: "half gooseride" }, el("h3", {}, duo(["The Goose Express", "ガチョウ便"])), el("p", {}, duo(["Tap a place, and hold on to your hat.", "行きたい場所をタップ。ぼうしを、おさえてて。"])), wait.length ? el("div", { class: "stops waitrow" }, el("p", {}, duo(["Somebody is waiting for you:", "きみを待っている人がいるよ："])), ...wait.map(stop)) : null, el("div", { class: "stops" }, ...near2.filter((s2) => !wait.includes(s2)).map(stop)), far.length ? el("div", { class: "stops far" }, el("p", {}, duo(W.closed)), stop({ ...far[0], id: "gorge", x: 39.4, name: ["Go to the gorge", "谷へ行く"], shut: false, fresh: true }), ...far.map(stop)) : null) : null;
     const d2 = modal(UI.map, [el("section", { class: "half isles" }, el("h3", {}, duo(W.islands)), el("p", {}, duo(W.islandsAbout)), m2), ...ride ? [ride] : [], crowdRow()], { cls: "wide" });
   }
 
