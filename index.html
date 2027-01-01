@@ -33685,9 +33685,10 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     if (s2.asleep && l.brain === "tidy") n4.memory = cap(s2.memory + dt * 9);
     return n4;
   }
-  function auto(s2, w) {
-    const k = w.work >= 1.5 || s2.air < 60 ? 2 : w.work > 0 || s2.air < 75 ? 1 : 0;
-    return { heart: k, lungs: k, skin: s2.heat > 37.6 ? 1 : s2.heat < 36.5 ? -1 : 0, blood: w.work >= 1.4 ? "legs" : w.out < 12 || s2.heat < 36.2 ? "inside" : s2.food > 5 ? "tummy" : "share", guards: s2.germs > 25 ? 2 : s2.germs > 0 ? 1 : 0, brain: s2.asleep ? "tidy" : "busy" };
+  function auto(s2, w, was) {
+    const on3 = (now3, before, still2) => now3 || !!before && still2;
+    const k = w.work >= 1.5 || on3(s2.air < 60, was?.heart === 2, s2.air < 75) ? 2 : w.work > 0 || on3(s2.air < 75, !!was?.heart, s2.air < 90) ? 1 : 0, skin = on3(s2.heat > 37.6, was?.skin === 1, s2.heat > 37) ? 1 : on3(s2.heat < 36.5, was?.skin === -1, s2.heat < 36.9) ? -1 : 0;
+    return { heart: k, lungs: k, skin, blood: w.work >= 1.4 ? "legs" : w.out < 12 || on3(s2.heat < 36.2, was?.blood === "inside", s2.heat < 36.7) ? "inside" : on3(s2.food > 5, was?.blood === "tummy", s2.food > 0.5) ? "tummy" : "share", guards: on3(s2.germs > 25, was?.guards === 2, s2.germs > 15) ? 2 : s2.germs > 0 ? 1 : 0, brain: s2.asleep ? "tidy" : "busy" };
   }
   function trouble(s2, w) {
     return s2.air < 18 ? "air" : s2.fizz > 7 ? "fizz" : s2.heat > 39.3 ? "hot" : s2.heat < 35.2 ? "cold" : s2.water < 18 ? "dry" : s2.fuel < 8 ? "empty" : s2.germs > 60 ? "sick" : w.work >= 1.5 && s2.food > 14 ? "stitch" : null;
@@ -36970,7 +36971,7 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
       const w = this.w;
       if (this.self) {
         const k = JSON.stringify(this.l);
-        Object.assign(this.l, auto(this.s, w));
+        Object.assign(this.l, auto(this.s, w, this.l));
         if (k !== JSON.stringify(this.l)) this.layout();
         if (this.s.water < 35) this.s.water += 45;
         if (this.s.fuel < 25 && this.s.food < 2) this.s.food += 25;
