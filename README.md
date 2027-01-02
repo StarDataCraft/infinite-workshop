@@ -4,7 +4,7 @@ A hand-drawn adventure about inventing, for curious children.
 
 **Play it here: https://stardatacraft.github.io/infinite-workshop/**
 
-The island is sinking, and a mechanical bird named Rivet needs help. Collect parts, build bridges and odd machines, watch them fail, and make them better. Then fly with the goose to nineteen more islands about numbers, shapes, robots, stars, music, feelings, and things that nobody has found out yet.
+The island is sinking, and a mechanical bird named Rivet needs help. Collect parts, build bridges and odd machines, watch them fail, and make them better. Then fly with the goose to twenty more islands about numbers, shapes, robots, stars, music, feelings, and things that nobody has found out yet.
 
 - **Nothing has to be read.** The game reads everything aloud in English. Japanese help is there when it is wanted, and Settings has "English only, no Japanese".
 - **Failing is part of the fun.** Every failure brings a new hint. After seven, the game shows the answer and explains why it works.
