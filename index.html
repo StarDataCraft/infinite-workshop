@@ -4940,12 +4940,17 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     if (!Number.isInteger(p2.x) || !Number.isInteger(p2.y)) return false;
     return isAnchor(l, p2) || p2.x > 0 && p2.x < l.width && p2.y >= l.minY && p2.y <= l.maxY;
   }
+  var along = (p2, q) => same(p2.a, q.a) && same(p2.b, q.b) || same(p2.a, q.b) && same(p2.b, q.a);
+  function layers(beams) {
+    const k = (b2) => [key(b2.a), key(b2.b)].sort().join(), stiff = new Set(beams.filter((b2) => b2.kind !== "rope").map(k));
+    return beams.map((b2) => b2.kind === "road" ? 1 : b2.kind === "rope" && stiff.has(k(b2)) ? 2 : 0);
+  }
   function addBeam(d2, l, a2, b2, kind) {
     if (!inside2(l, a2) || !inside2(l, b2)) return "outside";
     if (same(a2, b2)) return "zero";
     const beam2 = { a: { ...a2 }, b: { ...b2 }, kind };
     if (beamLen(beam2) > BEAMS[kind].maxLen) return "tooLong";
-    const old2 = d2.beams.findIndex((q) => same(q.a, a2) && same(q.b, b2) || same(q.a, b2) && same(q.b, a2));
+    const old2 = d2.beams.findIndex((q) => q.kind === "rope" === (kind === "rope") && along(q, beam2));
     if (old2 >= 0) {
       if (d2.beams[old2].kind === kind) return "exists";
       d2.beams[old2] = beam2;
@@ -4984,7 +4989,7 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     const out2 = { beams: [] };
     const beams = raw?.beams;
     const ok = (p2) => p2 && Number.isInteger(p2.x) && Number.isInteger(p2.y) && Math.abs(p2.x) < 60 && Math.abs(p2.y) < 60;
-    if (Array.isArray(beams)) for (const b2 of beams.slice(0, 300)) {
+    if (Array.isArray(beams)) for (const b2 of beams.slice(0, 1500)) {
       if (b2 && ok(b2.a) && ok(b2.b) && typeof b2.kind === "string" && Object.hasOwn(BEAMS, b2.kind) && beamLen(b2) > 0 && beamLen(b2) <= BEAMS[b2.kind].maxLen)
         out2.beams.push({ a: { x: b2.a.x, y: b2.a.y }, b: { x: b2.b.x, y: b2.b.y }, kind: b2.kind });
     }
@@ -17227,9 +17232,9 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
           const a2 = angleOf(p2), dx = Math.cos(a2), dy = Math.sin(a2);
           for (const o2 of this.things) {
             if (!o2.on || !o2.body.isDynamic()) continue;
-            const q = o2.body.getPosition(), rx = q.x - p2.x, ry = q.y - p2.y, along = rx * dx + ry * dy, side2 = Math.abs(-rx * dy + ry * dx);
-            if (along > -0.5 && along < 4.6 && side2 < 0.75) {
-              const f5 = 17 * (1 - Math.max(0, along) / 5.6) * (o2.k === "balloon" ? 0.35 : 0.42);
+            const q = o2.body.getPosition(), rx = q.x - p2.x, ry = q.y - p2.y, along2 = rx * dx + ry * dy, side2 = Math.abs(-rx * dy + ry * dx);
+            if (along2 > -0.5 && along2 < 4.6 && side2 < 0.75) {
+              const f5 = 17 * (1 - Math.max(0, along2) / 5.6) * (o2.k === "balloon" ? 0.35 : 0.42);
               o2.body.applyForceToCenter(new Vec2(dx * f5, dy * f5 * 2), true);
               if (!t.on) this.start(t);
             }
@@ -17239,8 +17244,8 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
       this.world.step(DT2, 8, 4);
       for (const [, q] of this.wake.splice(0)) this.start(q);
       for (const [t, a2] of this.kick.splice(0)) {
-        const nx = -Math.sin(a2), ny = Math.cos(a2), v3 = t.body.getLinearVelocity(), along = v3.x * nx + v3.y * ny;
-        t.body.setLinearVelocity(new Vec2(v3.x + nx * (9.2 - along), v3.y + ny * (9.2 - along)));
+        const nx = -Math.sin(a2), ny = Math.cos(a2), v3 = t.body.getLinearVelocity(), along2 = v3.x * nx + v3.y * ny;
+        t.body.setLinearVelocity(new Vec2(v3.x + nx * (9.2 - along2), v3.y + ny * (9.2 - along2)));
         this.sounds.push("spring");
       }
       this.time += DT2;
@@ -21406,6 +21411,10 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
       g2.setLineDash([]);
     }
   }
+  function tied(g2, kind, ax, ay, bx, by, load3 = -1) {
+    const s2 = ax < bx || ax === bx && ay < by ? 1 : -1, d2 = (Math.hypot(bx - ax, by - ay) || 1) * s2, x2 = (by - ay) / d2 * 0.12, y = -(bx - ax) / d2 * 0.12;
+    beam(g2, kind, ax + x2, ay + y, bx + x2, by + y, load3);
+  }
   function bounds(d2) {
     const p2 = d2.kind === "machine" ? d2.design.cells.flatMap((c2) => [[c2.x - 0.5, c2.y - 0.5], [c2.x + 0.5, c2.y + 0.5]]) : d2.design.beams.flatMap((b2) => [[b2.a.x, b2.a.y], [b2.b.x, b2.b.y]]);
     if (!p2.length) return { x0: -1, y0: -1, x1: 1, y1: 1 };
@@ -21418,7 +21427,12 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
       part(g2, c2.part, c2.dir, st);
       g2.restore();
     }
-    else for (const b2 of [...d2.design.beams].sort((a2, z) => (a2.kind === "road" ? 1 : 0) - (z.kind === "road" ? 1 : 0))) beam(g2, b2.kind, b2.a.x, -b2.a.y, b2.b.x, -b2.b.y);
+    else {
+      const l = layers(d2.design.beams);
+      for (const n4 of [0, 1, 2]) d2.design.beams.forEach((b2, i) => {
+        if (l[i] === n4) (n4 === 2 ? tied : beam)(g2, b2.kind, b2.a.x, -b2.a.y, b2.b.x, -b2.b.y);
+      });
+    }
   }
   function drawDesign(g2, d2, w, h, st = { t: 0.5 }) {
     const b2 = bounds(d2), s2 = Math.min(w * 0.86 / (b2.x1 - b2.x0 || 1), h * 0.84 / (b2.y1 - b2.y0 || 1), h * 0.3);
@@ -23152,12 +23166,12 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
   // src/ui/rope.ts
   var f = () => app.save.fewest;
   var today = () => Math.floor((Date.now() - (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4) / 864e5);
-  var tied = (i) => (f()[`rope:${TWINS[i].a}-${TWINS[i].b}`] ?? 0) > 0;
-  var tiedCount = () => TWINS.filter((_, i) => tied(i)).length;
+  var tied2 = (i) => (f()[`rope:${TWINS[i].a}-${TWINS[i].b}`] ?? 0) > 0;
+  var tiedCount = () => TWINS.filter((_, i) => tied2(i)).length;
   function guest() {
     const s2 = f(), t = today();
     if ((s2["guest:day"] ?? 0) === t && (s2["guest:n"] ?? 0) >= 3) return null;
-    const l = ripe(TWINS, { level: (g2) => s2["lv:" + g2] ?? 0, day: (g2) => s2["day:" + g2] ?? 0, tied: (i) => tied(i) || s2[`shy:${i}`] === t, today: t });
+    const l = ripe(TWINS, { level: (g2) => s2["lv:" + g2] ?? 0, day: (g2) => s2["day:" + g2] ?? 0, tied: (i) => tied2(i) || s2[`shy:${i}`] === t, today: t });
     if (!l.length) return null;
     const seen5 = s2["guest:all"] ?? 0, best = l.slice(0, 6), q = best[(seen5 * 5 + app.save.caseSeed) % best.length];
     return { ...q, who: creatures() ? (seen5 * 7 + 3) % creatures() : 40 + seen5 % 20 };
@@ -23259,7 +23273,7 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     }, "go") : null].filter(Boolean));
     d2.dataset.k = "rope";
   }
-  var ropes = () => TWINS.map((t, i) => ({ i, from: home2(t.a), to: home2(t.b) })).filter((r) => tied(r.i));
+  var ropes = () => TWINS.map((t, i) => ({ i, from: home2(t.a), to: home2(t.b) })).filter((r) => tied2(r.i));
   function ropeRow() {
     const l = ropes();
     if (!l.length) return null;
@@ -32064,8 +32078,8 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
           u.running = power;
           if (power > 0) {
             const d2 = b2.getWorldVector(new Vec2(DIRS4[u.dir][0], DIRS4[u.dir][1]));
-            const along = v3.x * d2.x + v3.y * d2.y;
-            const f5 = TUNE.thrust * env3.air * power * Math.max(0, 1 - Math.max(0, along) / TUNE.propTopSpeed);
+            const along2 = v3.x * d2.x + v3.y * d2.y;
+            const f5 = TUNE.thrust * env3.air * power * Math.max(0, 1 - Math.max(0, along2) / TUNE.propTopSpeed);
             fx += d2.x * f5;
             fy += d2.y * f5;
             u.fx = d2.x * f5;
@@ -33621,8 +33635,9 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
     eraseAt(px, py) {
       const p2 = this.world2(px, py);
       let best = -1, bd = 0.45;
+      const on4 = layers(this.d.beams);
       this.d.beams.forEach((b2, i) => {
-        const ex = b2.b.x - b2.a.x, ey = b2.b.y - b2.a.y, t = Math.max(0.12, Math.min(0.88, ((p2.x - b2.a.x) * ex + (p2.y - b2.a.y) * ey) / (ex * ex + ey * ey))), k = Math.hypot(p2.x - b2.a.x - ex * t, p2.y - b2.a.y - ey * t);
+        const ex = b2.b.x - b2.a.x, ey = b2.b.y - b2.a.y, t = Math.max(0.12, Math.min(0.88, ((p2.x - b2.a.x) * ex + (p2.y - b2.a.y) * ey) / (ex * ex + ey * ey))), k = Math.hypot(p2.x - b2.a.x - ex * t, p2.y - b2.a.y - ey * t) - (on4[i] === 2 ? 0.01 : 0);
         if (k < bd) {
           bd = k;
           best = i;
@@ -33805,14 +33820,15 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
         this.cart(g2, -1.2, 0.35, -2.6, 0.35, big2);
       } else {
         const s2 = this.sim;
-        for (const pass of [0, 1]) s2.beams.forEach((b2) => {
-          if ((b2.kind === "road" ? 1 : 0) !== pass) return;
+        const on4 = layers(this.d.beams);
+        for (const pass of [0, 1, 2]) s2.beams.forEach((b2, i) => {
+          if (on4[i] !== pass) return;
           const p2 = s2.nodes[b2.a], q = s2.nodes[b2.b];
           if (b2.broken) {
             const mx = (p2.x + q.x) / 2, my = (p2.y + q.y) / 2;
             beam(g2, b2.kind, p2.x, -p2.y, p2.x + (mx - p2.x) * 0.8, -(my - 0.35));
             beam(g2, b2.kind, q.x, -q.y, q.x + (mx - q.x) * 0.8, -(my - 0.35));
-          } else beam(g2, b2.kind, p2.x, -p2.y, q.x, -q.y, Math.min(1, b2.load));
+          } else (pass === 2 ? tied : beam)(g2, b2.kind, p2.x, -p2.y, q.x, -q.y, Math.min(1, b2.load));
         });
         for (const n4 of s2.nodes) ball(g2, n4.x, -n4.y, 0.14, C.brass, 0.05);
         this.cart(g2, s2.cart[0].x, s2.cart[0].y, s2.cart[1].x, s2.cart[1].y, big2);
@@ -59216,10 +59232,10 @@ island 島|fly 飛ぶ|flying 飛んでいる|fell 落ちた|fall 落ちる|falli
   var paint3 = (p2, rows2, cols) => Array.from({ length: p2.w * p2.h }, (_, i) => rows2.reduce((a2, r, k) => a2 + r[Math.floor(i / p2.w)] * cols[k][i % p2.w], 0));
   function makePhoto(level, seed2) {
     for (let t = 0; ; t++) {
-      const r = dice(seed2 * 37 + level * 277 + t * 1009), layers = level > 4 && level % 2 === 0 ? 2 : 1, w = Math.min(6, 3 + Math.floor(level / 2)), h = Math.min(5, 3 + Math.floor(level / 3)), top3 = layers === 2 ? 1 : level < 2 ? 2 : 3, line2 = (n4) => Array.from({ length: n4 }, () => r.int(0, top3)), rows2 = Array.from({ length: layers }, () => line2(h)), cols = Array.from({ length: layers }, () => line2(w));
+      const r = dice(seed2 * 37 + level * 277 + t * 1009), layers2 = level > 4 && level % 2 === 0 ? 2 : 1, w = Math.min(6, 3 + Math.floor(level / 2)), h = Math.min(5, 3 + Math.floor(level / 3)), top3 = layers2 === 2 ? 1 : level < 2 ? 2 : 3, line2 = (n4) => Array.from({ length: n4 }, () => r.int(0, top3)), rows2 = Array.from({ length: layers2 }, () => line2(h)), cols = Array.from({ length: layers2 }, () => line2(w));
       if ([...rows2, ...cols].some((l) => l.filter(Boolean).length < 2 || new Set(l).size < 2)) continue;
-      if (layers === 2 && (eq(rows2[0], rows2[1]) || eq(cols[0], cols[1]))) continue;
-      return { w, h, layers, rows: rows2, cols, pic: paint3({ w, h }, rows2, cols) };
+      if (layers2 === 2 && (eq(rows2[0], rows2[1]) || eq(cols[0], cols[1]))) continue;
+      return { w, h, layers: layers2, rows: rows2, cols, pic: paint3({ w, h }, rows2, cols) };
     }
   }
 
